@@ -1,0 +1,57 @@
+# ----------------- 项目全局配置文件 -----------------
+# 管理所有的路径、超参数、模型参数
+
+device: "cuda" # cpu或cuda
+log_dir: "logs/"  # 日志文件目录
+
+dataloader:
+  train_dir: ['data/mass_roads/train']  # 训练集图像路径
+  val_dir: ['data/mass_roads/val']   # 验证集图像路径
+  image_resize: [768, 768]  # 图像resize大小
+  num_bands: 3  #样本波段数
+  mean: [0.34033138112418304, 0.4110101540392157, 0.3231348285490196]
+  std: [0.08687137202139658, 0.061867795603144225, 0.06333248056163396]
+  class_weights:
+
+arch:
+  network: 'unet'  # 模型类型(unet、unetpp、dplbv3p、hrnet、dbbanet)
+  in_channels: 3  # 输入通道数
+  encoder: 'res101'
+  num_channels: None  # hrnet中每个stage的模型通道数，若为None，则使用[[64], [48, 96], [48, 96, 192], [48, 96, 192, 384]]
+  encoder_weights: 'imagenet'
+  decoder_dropout: 0.2  # dropout正则化参数
+  activation:
+  inchennels: 3
+
+optimizer:
+  type: 'adam'  # 优化器类型(adam、sgd)
+  learning_rate: 0.001
+  decoder_lr: 0.00001  # 微调时设置decoder和head的学习率
+  weight_decay: 0.0001  # L2正则化参数
+  momentum: 0.9  # SGD优化器的动量参数
+
+loss:
+  type: 'ComboSurface'  # Combo Dice Expert CE Focal ComboSurface Surface
+  mode: 'binary'  # 二分类任务: binary; 多分类任务: multi
+
+lr_scheduler:
+  type: 'poly'  # 学习率调度器类型(poly、reduce、cosine)
+  args:
+
+train:
+  epochs: 100
+  batch_size: 2
+  num_classes: 1  # 二分类任务: 设置 num_classes: 1; 多分类任务: 设置 num_classes: N (N > 1，N是类别总数,背景也算1类别)
+  freeze_encoder: true  # 微调时是否冻结encoder的权重
+  checkpoint:
+  early_stopping_patience: 15
+  output_dir: "weights/"  # 模型权重输出目录
+
+predict:
+  predict_model: "weights/unet_res101_20251104_151034.pth"
+  predict_image: "D:/satellite_images/towns/xunsi.tif"
+  predict_patch_size: 1024
+  predict_overlap_rate: 0.25
+  predict_strip_height: 1024
+  predict_output: "outputs/prediction_results/"
+

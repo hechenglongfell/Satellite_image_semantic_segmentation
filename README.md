@@ -1,0 +1,139 @@
+# Satellite Image Semantic Segmentation
+
+[![Python-3.9](https://img.shields.io/badge/Python-3.9-blue.svg)](https://www.python.org/downloads/release/python-390/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-%23EE4C2C.svg?style=flat&logo=PyTorch&logoColor=white)](https://pytorch.org/)
+[![Conda](https://img.shields.io/badge/conda-4.10%2B-green)](https://docs.conda.io/en/latest/)
+
+这是一个基于 PyTorch 实现的卫星影像语义分割项目。项目旨在提供一个清晰、可扩展的框架，用于训练和部署不同的深度学习模型（如 U-Net, DeepLabV3 等）来解决遥感图像语义分割任务。
+
+## 项目简介
+
+语义分割是计算机视觉中的一项关键技术，其目标是为图像中的每个像素分配一个类别标签。在卫星遥感领域，这项技术可以用于地物分类、土地利用监测、城市规划、环境变化分析等多种场景。本项目通过深度学习方法，实现了对遥感影像的自动化、高精度地物信息提取。
+
+## ✨ 功能特性
+
+* **模型支持**:
+    * ✅ **U-Net**: 已实现的经典图像分割网络。
+    * 🔄 **DeepLabV3+**: 下一步计划支持。
+    * **可扩展性**: 框架设计清晰，方便集成更多其他分割网络。
+* **数据处理**: 包含完整的数据加载、预处理和数据增强流程。
+* **训练与评估**: 提供完整的模型训练、验证和评估脚本。
+* **环境管理**: 使用 Conda 进行环境和依赖管理，确保环境的可复现性。
+
+## 🚀 快速开始
+
+请按照以下步骤在您的本地环境中设置并运行此项目。
+
+### 1. 先决条件
+
+* 确保您已经安装了 [Anaconda](https://www.anaconda.com/products/distribution) 或 [Miniconda](https://docs.conda.io/en/latest/miniconda.html)。
+* 硬件：推荐使用支持 CUDA 的 NVIDIA GPU 以加速模型训练。
+
+### 2. 克隆项目
+
+```bash
+git clone [http://192.168.1.119:3000/hechenglong/Satellite_image_semantic_segmentation.git](http://192.168.1.119:3000/hechenglong/Satellite_image_semantic_segmentation.git)
+cd Satellite_image_semantic_segmentation
+```
+
+### 3. 创建 Conda 环境并安装依赖
+
+项目依赖已在 `environment.yml` 文件中定义。请使用以下命令创建并激活 Conda 环境：
+
+```bash
+# 从 environment.yml 文件创建环境
+conda env create -f environment.yml
+
+# 激活新创建的环境
+conda activate satseg
+```
+### 4. 安装项目依赖
+
+在激活Conda环境后，运行以下命令来安装所有在[project]中定义的依赖:
+
+```bash
+
+pip install -e .
+
+```
+
+安装开发依赖:
+
+```bash
+
+pip install -e ".[dev]"
+
+```
+
+## 📁 数据集准备
+
+1.  **下载数据集**:
+    本项目使用公开的航拍/卫星影像数据集。
+
+2.  **组织目录结构**:
+    请将您的数据集按照以下结构进行组织，以便代码能够正确读取：
+
+    ```
+    data/
+    ├── train/
+    │   ├── images/
+    │   │   ├── 001.tif
+    │   │   ├── 002.tif
+    │   │   └── ...
+    │   └── masks/
+    │       ├── 001.tif
+    │       ├── 002.tif
+    │       └── ...
+    └── val/
+        ├── images/
+        │   ├── 101.tif
+        │   └── ...
+        └── masks/
+            ├── 101.tif
+            └── ...
+    ```
+
+    * `images/` 目录下存放原始卫星影像。
+    * `masks/` 目录下存放对应的语义分割标签图（mask）。
+    * **重要**: 请确保训练集和验证集中，影像和其对应的标签图文件名完全一致。
+
+## ⚙️ 使用方法
+
+### 1. 模型训练
+
+通过运行 `train.py` 脚本来启动模型的训练。您可以自定义训练参数。
+
+**基本训练命令:**
+```bash
+python train.py
+```
+
+**可配置参数:**
+
+* `--data_path`: 数据集根目录的路径。
+* `--model`: 选择要使用的模型。
+* `--epochs`: 训练的总轮数。
+* `--batch_size`: 训练的批量大小。
+* `--lr`: 学习率 (learning rate)。
+* `--device`: 指定训练设备 (`cuda` 或 `cpu`)。
+* `--img_size`: 输入图像的尺寸。
+
+查看所有可用参数：
+```bash
+python train.py --help
+```
+
+训练好的模型权重将默认保存在 `weights/` 目录下。
+
+### 2. 模型预测
+
+使用 `predict.py` 脚本和一个已经训练好的模型权重，对新的单张或多张图像进行分割预测。
+
+```bash
+python predict.py
+```
+**可配置参数:**
+
+* `--input`: 待预测图像所在的文件夹路径。
+* `--output`: 保存预测结果的文件夹路径。
+* `--model_path`: 训练好的模型权重文件 (`.pth` 文件) 的路径。
